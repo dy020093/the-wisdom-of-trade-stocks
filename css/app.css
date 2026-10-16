@@ -144,7 +144,7 @@ input.searchButton {
 
 @media (min-width: 40rem) {
 	#content {
-		width: 580px;
+		width: 1580px;
 		padding-left:330px;
 		margin-left: 0px;
 		margin-right: 0px;
@@ -187,8 +187,7 @@ input.searchButton {
 	}
 
 	body.sidebar-collapsed #content {
-		width: auto;
-		max-width: 46rem;
+		max-width: 64rem;
 		padding-left: 3.5rem;
 		padding-right: 2.5rem;
 		margin-left: auto;
