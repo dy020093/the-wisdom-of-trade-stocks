@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>飞龙股份 做T计算器</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif;margin:0;padding:0}
+body{background:#1a1d23;color:#eee;padding:20px;max-width:700px;margin:0 auto}
+.card{background:#272b33;padding:24px;border-radius:12px;margin-bottom:16px}
+h2{color:#42a5f5;margin-bottom:16px;text-align:center}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.item{flex:1;min-width:160px}
+label{display:block;margin-bottom:4px;color:#ccc;font-size:14px}
+input,select{width:100%;padding:10px;background:#333842;border:1px solid #444;border-radius:6px;color:#fff;font-size:16px}
+button{width:100%;padding:12px;background:#2196f3;border:none;border-radius:8px;font-size:17px;color:#fff;font-weight:bold;cursor:pointer;margin-top:10px}
+button:hover{background:#1976d2}
+.result{margin-top:16px;padding:16px;background:#1e2229;border-radius:8px;line-height:1.8;font-size:15px}
+.red{color:#ff6b6b}
+.green{color:#4ade80}
+.info{color:#aaa;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>飞龙股份 做T计算器</h2>
+<div class="row">
+<div class="item">
+<label>底仓股数</label>
+<input id="baseShares" value="4000">
+</div>
+<div class="item">
+<label>初始成本价(元)</label>
+<input id="baseCost" value="48.273">
+</div>
+</div>
+<div class="row">
+<div class="item">
+<label>佣金费率(万分之)</label>
+<input id="commissionRate" value="1">
+</div>
+<div class="item">
+<label>佣金最低(元)</label>
+<input id="commissionMin" value="0">
+</div>
+</div>
+<div class="row">
+<div class="item">
+<label>做T类型</label>
+<select id="tType">
+<option value="zheng">正T（先买后卖）</option>
+<option value="fan">反T（先卖后买）</option>
+</select>
+</div>
+<div class="item">
+<label>本次做T股数(100整数倍)</label>
+<input id="tShares" value="1000">
+</div>
+</div>
+<div class="row">
+<div class="item">
+<label>买入价格</label>
+<input id="buyPrice" placeholder="买入价">
+</div>
+<div class="item">
+<label>卖出价格</label>
+<input id="sellPrice" placeholder="卖出价">
+</div>
+</div>
+<button onclick="calcT()">开始计算</button>
+<div class="result" id="resultBox"></div>
+<div class="info">
+说明：深市股票，无过户费；印花税仅卖出收取0.05%。<br/>
+⚠️ 仅数学测算，不构成投资建议，股市有风险。
+</div>
+</div>
+
+<script>
+function calcT(){
+    const baseShares = Number(document.getElementById('baseShares').value);
+    const baseCost = Number(document.getElementById('baseCost').value);
+    const commRate = Number(document.getElementById('commissionRate').value)/10000;
+    const commMin = Number(document.getElementById('commissionMin').value);
+    const tType = document.getElementById('tType').value;
+    const tShares = Number(document.getElementById('tShares').value);
+    const buyPrice = Number(document.getElementById('buyPrice').value);
+    const sellPrice = Number(document.getElementById('sellPrice').value);
+
+    const baseTotalCost = baseShares * baseCost;
+    let buyAmt = buyPrice * tShares;
+    let sellAmt = sellPrice * tShares;
+
+    // 买入佣金
+    let commBuy = buyAmt * commRate;
+    if(commBuy < commMin) commBuy = commMin;
+    // 卖出佣金
+    let commSell = sellAmt * commRate;
+    if(commSell < commMin) commSell = commMin;
+    // 印花税（卖出单边0.05%）
+    const stampTax = sellAmt * 0.0005;
+
+    let profit = 0;
+    if(tType === 'zheng'){
+        // 正T：先买后卖
+        profit = sellAmt - buyAmt - commBuy - commSell - stampTax;
+    }else{
+        // 反T：先卖后买
+        profit = sellAmt - buyAmt - commBuy - commSell - stampTax;
+    }
+    const newCost = (baseTotalCost - profit) / baseShares;
+    // 保本价差：来回手续费 / T股数
+    const totalFee = commBuy + commSell + stampTax;
+    const breakEvenGap = totalFee / tShares;
+
+    const html = `
+原持仓总成本：${baseTotalCost.toFixed(2)} 元<br/>
+本次做T毛盈亏：<span class="${profit>=0?'green':'red'}">${profit.toFixed(2)} 元</span><br/>
+做完T后新每股成本：<span class="${newCost<baseCost?'green':'red'}">${newCost.toFixed(3)} 元</span><br/>
+来回总手续费：${totalFee.toFixed(2)} 元<br/>
+保本每股价差：至少 ${breakEvenGap.toFixed(3)} 元<br/>
+<hr/>
+买入佣金：${commBuy.toFixed(2)}｜卖出佣金：${commSell.toFixed(2)}｜印花税：${stampTax.toFixed(2)}
+`;
+    document.getElementById('resultBox').innerHTML = html;
+}
+</script>
+</body>
+</html>

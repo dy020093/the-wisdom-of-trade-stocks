@@ -1,3 +1,12 @@
+var DITTO_SCRIPT_BASE = (function () {
+  var cs = document.currentScript;
+  if (!cs || !cs.src) {
+    return "";
+  }
+  var src = cs.src.split("#")[0].split("?")[0];
+  return src.slice(0, src.lastIndexOf("/") + 1);
+})();
+
 var CONFIG = {
   // your website's title
   document_title: "炒股的智慧",

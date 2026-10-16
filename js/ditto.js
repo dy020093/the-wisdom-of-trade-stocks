@@ -14,9 +14,44 @@ var ditto = {
     save_progress: true, // 保存阅读进度
     search_bar: true,
 
-    // initialize function
-    run: initialize
+    // initialize function (assigned below with run-once guard)
+    run: null
 };
+
+function dittoResolveUrl(path) {
+  if (!path || !ditto.base_path) {
+    return path;
+  }
+  if (/^(https?:|file:)/.test(path)) {
+    return path;
+  }
+  return new URL(path, ditto.base_path).href;
+}
+
+function isLikelyHtmlDocument(data) {
+  if (typeof data !== "string") {
+    return true;
+  }
+  var sample = data.replace(/^\uFEFF/, "").trim().slice(0, 800);
+  if (/^<!DOCTYPE/i.test(sample) || /^<html[\s>]/i.test(sample)) {
+    return true;
+  }
+  if (/<script[\s>]/i.test(sample) && /jquery/i.test(sample)) {
+    return true;
+  }
+  if (/id=["']content["']/i.test(sample) && /id=["']sidebar["']/i.test(sample)) {
+    return true;
+  }
+  return false;
+}
+
+function renderMarkdownToHtml(data) {
+  if (isLikelyHtmlDocument(data)) {
+    return null;
+  }
+  var html = marked(data);
+  return html.replace(/<script[\s\S]*?<\/script>/gi, "");
+}
 
 /**
  * 获取当前hash
@@ -36,15 +71,71 @@ var getHash = function (hash) {
   }
 
   hash = hash.split('#');
+  var nav = hash[0];
+  try {
+    nav = decodeURIComponent(nav);
+  } catch (e) {
+    /* keep raw nav */
+  }
   return {
-    nav: hash[0],
+    nav: nav,
     anchor: decodeURIComponent(hash[1] || '')
   }
 };
 
 var menu = new Array();
+var dittoContentRequest = null;
+var dittoLoadingTimer = null;
+
+function normalizeNav(nav) {
+  return nav || "README";
+}
+
+function getMarkdownPath(nav) {
+  nav = normalizeNav(nav);
+  if (nav === "README") {
+    return ditto.index;
+  }
+  return "./" + nav + ".md";
+}
+
+function getMenuIndex(nav) {
+  if (!menu.length) {
+    return -1;
+  }
+  if (nav === "" || nav === "README") {
+    return 0;
+  }
+  var target = "#" + nav;
+  for (var i = 0; i < menu.length; i++) {
+    var item = menu[i];
+    if (item === target) {
+      return i;
+    }
+    var hashPart = item.indexOf("#") >= 0 ? item.slice(item.indexOf("#")) : item;
+    if (hashPart === target) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function setNavHash(menuItem) {
+  if (!menuItem) {
+    return;
+  }
+  var hashPart = menuItem.indexOf("#") >= 0 ? menuItem.slice(menuItem.indexOf("#") + 1) : menuItem;
+  if (location.hash.replace(/^#/, "") !== hashPart) {
+    location.hash = hashPart;
+  }
+}
 
 function initialize() {
+  if (window.__dittoInitialized) {
+    return;
+  }
+  window.__dittoInitialized = true;
+
   // initialize sidebar and buttons
   if (ditto.sidebar) {
     init_sidebar_section();
@@ -58,14 +149,21 @@ function initialize() {
     init_edit_button();
   }
 
+  init_sidebar_toggle();
+
   // page router
   router();
-  $(window).on('hashchange', router);
+  $(window).off("hashchange.ditto").on("hashchange.ditto", router);
 }
 
 function init_sidebar_section() {
-    $.get(ditto.sidebar_file, function (data) {
-        $(ditto.sidebar_id).html(marked(data));
+    $.get(dittoResolveUrl(ditto.sidebar_file), function (data) {
+        var sidebarHtml = renderMarkdownToHtml(data);
+        if (!sidebarHtml) {
+          alert("Opps! can't find the sidebar file to display!");
+          return;
+        }
+        $(ditto.sidebar_id).html(sidebarHtml);
 
         if (ditto.search_bar) {
            init_searchbar();
@@ -75,25 +173,25 @@ function init_sidebar_section() {
         var menuOL = $(ditto.sidebar_id + ' ol');
         menuOL.attr('start', 0);
 
-        menuOL.find('li a').map(function() {
-            menu.push(this.href.slice(this.href.indexOf('#')));
+        menu.length = 0;
+        menuOL.find('li a').each(function() {
+            menu.push(this.href.slice(this.href.indexOf("#")));
         });
-        $('#pageup').on('click', function() {
-            var hash = getHash().nav;
-            for (var i = 0; i < menu.length; i++) {
-                if (hash === '') break;
-                if (menu[i] === '#' + hash) break;
+        $('#pageup').off('click.ditto').on('click.ditto', function(e) {
+            e.preventDefault();
+            var idx = getMenuIndex(getHash().nav);
+            if (idx > 0) {
+              setNavHash(menu[idx - 1]);
             }
-            location.hash = menu[i - 1]
         });
-        $('#pagedown').on('click', function() {
-            var hash = getHash().nav;
-            for (var i = 0; i < menu.length; i++) {
-                if (hash === '') break;
-                if (menu[i] === '#' + hash) break;
+        $('#pagedown').off('click.ditto').on('click.ditto', function(e) {
+            e.preventDefault();
+            var idx = getMenuIndex(getHash().nav);
+            if (idx >= 0 && idx < menu.length - 1) {
+              setNavHash(menu[idx + 1]);
             }
-            location.hash = menu[i + 1];
         });
+        updateChapterNavButtons();
     }, "text").fail(function() {
         alert("Opps! can't find the sidebar file to display!");
     });
@@ -131,9 +229,37 @@ function searchbar_listener(event) {
 }
 
 
+function init_sidebar_toggle() {
+  if ($("#sidebar_toggle").length) {
+    return;
+  }
+  var $btn = $(
+    '<button type="button" id="sidebar_toggle" aria-expanded="true" title="隐藏或显示左侧目录">隐藏目录</button>'
+  );
+  $("body").append($btn);
+
+  function applySidebarCollapsed(collapsed) {
+    $("body").toggleClass("sidebar-collapsed", collapsed);
+    $btn.text(collapsed ? "显示目录" : "隐藏目录");
+    $btn.attr("aria-expanded", collapsed ? "false" : "true");
+  }
+
+  if (store.enabled && store.get("sidebar-collapsed")) {
+    applySidebarCollapsed(true);
+  }
+
+  $btn.off("click.ditto").on("click.ditto", function () {
+    var collapsed = !$("body").hasClass("sidebar-collapsed");
+    applySidebarCollapsed(collapsed);
+    if (store.enabled) {
+      store.set("sidebar-collapsed", collapsed);
+    }
+  });
+}
+
 function init_back_to_top_button() {
   $(ditto.back_to_top_id).show();
-  $(ditto.back_to_top_id).on('click', goTop);
+  $(ditto.back_to_top_id).off("click.ditto").on("click.ditto", goTop);
 }
 
 function goTop(e) {
@@ -155,7 +281,7 @@ function init_edit_button() {
     alert("Error! You didn't set 'base_url' when calling ditto.run()!");
   } else {
     $(ditto.edit_id).show();
-    $(ditto.edit_id).on("click", function() {
+    $(ditto.edit_id).off("click.ditto").on("click.ditto", function() {
       var hash = location.hash.replace("#", "/");
       if (/#.*$/.test(hash)) {
         hash = hash.replace(/#.*$/, '');
@@ -282,24 +408,59 @@ function show_error() {
 }
 
 function show_loading() {
+  if (dittoLoadingTimer) {
+    clearInterval(dittoLoadingTimer);
+    dittoLoadingTimer = null;
+  }
   $(ditto.loading_id).show();
   $(ditto.content_id).html('');  // clear content
 
   // infinite loop until clearInterval() is called on loading
-  var loading = setInterval(function() {
+  dittoLoadingTimer = setInterval(function() {
     $(ditto.loading_id).fadeIn(1000).fadeOut(1000);
   }, 2000);
 
-  return loading;
+  return dittoLoadingTimer;
 }
 
-function router() { 
-  var path = location.hash.replace(/#([^#]*)(#.*)?/, './$1');
+function updateChapterNavButtons() {
+  if (!menu.length) {
+    return;
+  }
+  var idx = getMenuIndex(getHash().nav);
+  if (idx < 0) {
+    idx = 0;
+  }
+  $('#pageup').css('display', idx > 0 ? 'inline-block' : 'none');
+  $('#pagedown').css('display', idx >= 0 && idx < menu.length - 1 ? 'inline-block' : 'none');
+}
 
+function scrollToSection(sectionId) {
+  if (!sectionId) {
+    return;
+  }
+  var $target = $('#' + decodeURI(sectionId));
+  if ($target.length) {
+    $('html, body').animate({
+      scrollTop: $target.offset().top
+    }, 300);
+  }
+}
+
+function router() {
+  var nav = getHash().nav;
+  var normalizedNav = normalizeNav(nav);
   var hashArr = location.hash.split('#');
   var sectionId;
   if (hashArr.length > 2 && !(/^comment-/.test(hashArr[2]))) {
     sectionId = hashArr[2];
+  }
+
+  var navKey = normalizedNav;
+  if (router.loadedNav === navKey && $(ditto.content_id).children().length) {
+    scrollToSection(sectionId);
+    updateChapterNavButtons();
+    return;
   }
 
   if (ditto.save_progress && store.get('menu-progress') !== location.hash) {
@@ -307,26 +468,33 @@ function router() {
     store.set('page-progress', 0);
   }
 
-  // default page if hash is empty
-  if (location.pathname === "/index.html") {
-    path = location.pathname.replace("index.html", ditto.index);
-    normalize_paths();
-  } else if (path === "") {
-    path = location.pathname + ditto.index;
-    normalize_paths();
-  } else {
-    path = path + ".md";
-  }
+  var path = getMarkdownPath(nav);
+  var requestUrl = dittoResolveUrl(path);
 
   // 取消scroll事件的监听函数
   // 防止改变下面的变量perc的值
   $(window).off('scroll');
 
+  if (dittoContentRequest) {
+    dittoContentRequest.abort();
+    dittoContentRequest = null;
+  }
+
   // otherwise get the markdown and render it
   var loading = show_loading();
-  $.get(path, function(data) {
+  dittoContentRequest = $.get(requestUrl, function(data) {
+    if (normalizeNav(getHash().nav) !== normalizedNav) {
+      return;
+    }
+    var contentHtml = renderMarkdownToHtml(data);
+    if (!contentHtml) {
+      router.loadedNav = null;
+      show_error();
+      return;
+    }
+    router.loadedNav = normalizedNav;
     $(ditto.error_id).hide();
-    $(ditto.content_id).html(marked(data));
+    $(ditto.content_id).html(contentHtml);
     if ($(ditto.content_id + " h1").text() === ditto.document_title) {
       document.title = ditto.document_title;
     } else {
@@ -343,9 +511,7 @@ function router() {
     var perc = ditto.save_progress ? store.get('page-progress') || 0 : 0;
 
     if (sectionId) {
-      $('html, body').animate({
-        scrollTop: ($('#' + decodeURI(sectionId)).offset().top)
-      }, 300);
+      scrollToSection(sectionId);
     } else {
       if (location.hash !== '' || Boolean(perc)) {
         if (!Boolean(perc)) {
@@ -362,17 +528,7 @@ function router() {
         }
       }
     }
-    if (location.hash === '' || '#' + getHash().nav === menu[0]) {
-      $('#pageup').css('display', 'none');
-    } else {
-      $('#pageup').css('display', 'inline-block');
-    }
-
-    if ('#' + getHash().nav === menu[(menu.length - 1)]) {
-      $('#pagedown').css('display', 'none');
-    } else {
-      $('#pagedown').css('display', 'inline-block');
-    }
+    updateChapterNavButtons();
 
     (function() {
       var $w = $(window);
@@ -380,6 +536,7 @@ function router() {
       var wh = $w.height();
       var h = $('body').height();
       var sHeight = h - wh;
+      var lastProgressSave = 0;
       $w.on('scroll', function() {
         window.requestAnimationFrame(function(){
           var perc = Math.max(0, Math.min(1, $w.scrollTop() / sHeight));
@@ -389,15 +546,32 @@ function router() {
 
       function updateProgress(perc) {
         $prog2.css({width: perc * 100 + '%'});
-        ditto.save_progress && store.set('page-progress', perc);
+        if (!ditto.save_progress) {
+          return;
+        }
+        var now = Date.now();
+        if (now - lastProgressSave > 500) {
+          store.set('page-progress', perc);
+          lastProgressSave = now;
+        }
       }
 
     }());
 
-  }).fail(function() {
+  }).fail(function(_xhr, status) {
+    if (status === 'abort') {
+      return;
+    }
+    router.loadedNav = null;
     show_error();
   }).always(function() {
-    clearInterval(loading);
+    if (loading === dittoLoadingTimer) {
+      clearInterval(loading);
+      dittoLoadingTimer = null;
+    }
     $(ditto.loading_id).hide();
+    dittoContentRequest = null;
   });
 }
+
+ditto.run = initialize;

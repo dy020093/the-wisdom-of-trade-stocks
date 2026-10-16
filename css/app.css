@@ -151,6 +151,80 @@ input.searchButton {
 	}
 }
 
+#sidebar_toggle {
+	display: none;
+	position: fixed;
+	z-index: 1001;
+	top: 8px;
+	left: 8px;
+	padding: 4px 10px;
+	font-size: 12px;
+	line-height: 1.4;
+	color: #fff;
+	background-color: #888;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	font-family: Verdana, Arial, sans-serif;
+}
+
+#sidebar_toggle:hover {
+	background-color: #444;
+}
+
+@media (min-width: 40rem) {
+	#sidebar_toggle {
+		display: block;
+		left: 248px;
+	}
+
+	body.sidebar-collapsed #sidebar_toggle {
+		left: 12px;
+	}
+
+	body.sidebar-collapsed #sidebar {
+		display: none;
+	}
+
+	body.sidebar-collapsed #content {
+		width: auto;
+		max-width: 46rem;
+		padding-left: 3.5rem;
+		padding-right: 2.5rem;
+		margin-left: auto;
+		margin-right: auto;
+		box-sizing: border-box;
+	}
+
+	body.sidebar-collapsed #flip {
+		margin-left: 0;
+		width: 100%;
+	}
+
+	body.sidebar-collapsed #loading,
+	body.sidebar-collapsed #error {
+		margin-left: 50%;
+		transform: translateX(-50%);
+	}
+
+	body.sidebar-collapsed #back_to_top,
+	body.sidebar-collapsed #edit {
+		margin-left: 0;
+		right: 24px;
+		left: auto;
+	}
+}
+
+@media (max-width: 39.99rem) {
+	body.sidebar-collapsed #sidebar {
+		display: none;
+	}
+
+	#sidebar_toggle {
+		display: block;
+	}
+}
+
 #content pre{
     margin-left: auto;
     margin-right: auto;
@@ -372,6 +446,7 @@ input.searchButton {
 	bottom:10px;
 	font-size:10px;
 	text-align:center;
+	z-index: 1000;
 }
 
 #pageup,#pagedown{

@@ -17,6 +17,12 @@
   * [第九章 善战者无赫赫之功](#docs/a-good-warrior-has-no-great-achievements.md)
   * [附录 金钱的反思](#docs/reflections-on-money.md)
 
+* 书库
+  * [炒股的智慧](/)
+  * [笑傲股市](/books/how-to-make-money-in-stocks/)
+  * [股票魔法师](/books/stock-market-wizard/)
+  * [股票大作手回忆录](/books/reminiscences-of-a-stock-operator/)
+
 * 其他
   * [源码](https://github.com/codeyu/the-wisdom-of-trade-stocks)
   * [修订历史](https://github.com/codeyu/the-wisdom-of-trade-stocks/commits/master)

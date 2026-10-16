@@ -8,3 +8,8 @@
 ## 作者简介
 陈江挺，1962年生于福建，1982年毕业于上海交通大学，1983年赴美留学，分获机械工程和国际金融硕士学位。现以炒股为主。
 
+## 同站书目
+- [笑傲股市（威廉·欧奈尔）](/books/how-to-make-money-in-stocks/)
+- [股票魔法师（马克·米勒维尼）](/books/stock-market-wizard/)
+- [股票大作手回忆录（勒菲弗 / 利弗莫尔）](/books/reminiscences-of-a-stock-operator/)
+

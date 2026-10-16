@@ -1,0 +1,40 @@
+# [笑傲股市]()
+
+作者：[威廉·欧奈尔](https://book.douban.com/subject/30289854/)
+
+## 目录
+1. [简介](#README)
+1. [译者序 炒股可以更美的](#docs/translator-preface)
+1. [引言 百年以来美国股市超级牛股的有益启示](#docs/part1-introduction)
+1. [第1章 最重要的选股秘诀](#docs/ch01-stock-selection-secrets)
+1. [第2章 学会识图以提高选股和选时能力](#docs/ch02-chart-reading)
+1. [第3章 C=可观或者加速增长的当季每股收益和每股销售收入](#docs/ch03-c-current-quarter-earnings)
+1. [第4章 A=年度收益增长率：寻找收益大牛](#docs/ch04-a-annual-earnings-growth)
+1. [第5章 N=新公司、新产品、新管理层、股价新高](#docs/ch05-n-new-products-new-highs)
+1. [第6章 S=供给与需求：关键点上的大量需求](#docs/ch06-s-supply-and-demand)
+1. [第7章 L=领军股或拖油瓶：孰优孰劣](#docs/ch07-l-leaders-vs-laggards)
+1. [第8章 I=机构认同度](#docs/ch08-i-institutional-sponsorship)
+1. [第9章 M=判断市场走势](#docs/ch09-m-market-direction)
+1. [第10章 抛售止损策略](#docs/ch10-selling-stop-losses)
+1. [第11章 卖出获利策略](#docs/ch11-selling-take-profits)
+1. [第12章 资产配置策略问题](#docs/ch12-portfolio-management)
+1. [第13章 投资者常犯的21个错误](#docs/ch13-investor-mistakes)
+1. [第14章 解读更多典型的牛股](#docs/ch14-legendary-chart-examples)
+1. [第15章 强势行业孕育超级牛股](#docs/ch15-winning-industries)
+1. [第16章 如何运用《投资者商业日报》寻找潜在的牛股](#docs/ch16-using-investors-business-daily)
+1. [第17章 紧跟大盘采取行动](#docs/ch17-acting-on-market-changes)
+1. [第18章 投资共同基金成为百万富翁](#docs/ch18-mutual-funds)
+1. [第19章 熟悉专业机构的投资管理](#docs/ch19-professional-money-management)
+1. [第20章 谨记重要的投资法则](#docs/ch20-important-guidelines)
+1. [投资领域的成功范例](#docs/success-stories)
+1. [译者简介](#docs/about-translators)
+
+## 书库
+- [炒股的智慧](/)
+- [笑傲股市](/books/how-to-make-money-in-stocks/)
+- [股票魔法师](/books/stock-market-wizard/)
+- [股票大作手回忆录](/books/reminiscences-of-a-stock-operator/)
+
+## 其他
+- [源码](https://github.com/codeyu/the-wisdom-of-trade-stocks)
+- [反馈意见](https://github.com/codeyu/the-wisdom-of-trade-stocks/issues)
