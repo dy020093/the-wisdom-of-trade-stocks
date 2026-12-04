@@ -16,6 +16,8 @@ var CONFIG = {
 
   sidebar_file: "sidebar.md",
 
+  content_revision: "20251019-images",
+
   base_url:
     "https://github.com/codeyu/the-wisdom-of-trade-stocks/edit/master/books/how-to-make-money-in-stocks",
 };

@@ -25,7 +25,20 @@ function dittoResolveUrl(path) {
   if (/^(https?:|file:)/.test(path)) {
     return path;
   }
-  return new URL(path, ditto.base_path).href;
+  var url = new URL(path, ditto.base_path).href;
+  if (ditto.content_revision && /\.md(\?|#|$)/i.test(path)) {
+    var sep = url.indexOf("?") >= 0 ? "&" : "?";
+    url += sep + "v=" + encodeURIComponent(ditto.content_revision);
+  }
+  return url;
+}
+
+function dittoGetText(url) {
+  return $.ajax({
+    url: url,
+    dataType: "text",
+    cache: false,
+  });
 }
 
 function isLikelyHtmlDocument(data) {
@@ -157,7 +170,7 @@ function initialize() {
 }
 
 function init_sidebar_section() {
-    $.get(dittoResolveUrl(ditto.sidebar_file), function (data) {
+    dittoGetText(dittoResolveUrl(ditto.sidebar_file)).done(function (data) {
         var sidebarHtml = renderMarkdownToHtml(data);
         if (!sidebarHtml) {
           alert("Opps! can't find the sidebar file to display!");
@@ -192,7 +205,9 @@ function init_sidebar_section() {
             }
         });
         updateChapterNavButtons();
-    }, "text").fail(function() {
+        router.loadedNav = null;
+        router();
+    }).fail(function() {
         alert("Opps! can't find the sidebar file to display!");
     });
 }
@@ -378,27 +393,20 @@ function create_page_anchors() {
 }
 
 function normalize_paths() {
-  // images
-  $(ditto.content_id + " img").map(function() {
+  $(ditto.content_id + " img").each(function() {
     var src = $(this).attr("src");
-    if($(this).attr("src").indexOf("../") > -1){
-      src = $(this).attr("src").replace("../", "");
-      $(this).attr("src", "http://" + location.host + "/" + src);
+    if (!src || /^https?:\/\//i.test(src)) {
+      return;
     }
-    else{
-      src = $(this).attr("src").replace("./", "");
-      if ($(this).attr("src").slice(0, 4) !== "http") {
-        var pathname = location.pathname.substr(0, location.pathname.length - 1);
-        var url = location.hash.replace("#", "");
-
-        // split and extract base dir
-        url = url.split("/");
-        var base_dir = url.slice(0, url.length - 1).toString();
-
-        // normalize the path (i.e. make it absolute)
-        $(this).attr("src", pathname + base_dir + "/" + src);
-      }
+    src = src.replace(/^\.\//, "");
+    while (src.indexOf("../") === 0) {
+      src = src.slice(3);
     }
+    var nav = getHash().nav || "";
+    var navDir = nav.indexOf("/") >= 0 ? nav.replace(/\/[^/]+$/, "") : "";
+    var relative = navDir ? navDir + "/" + src : src;
+    var base = ditto.base_path || new URL("./", location.href).href;
+    $(this).attr("src", new URL(relative, base).href);
   });
 }
 
@@ -482,7 +490,7 @@ function router() {
 
   // otherwise get the markdown and render it
   var loading = show_loading();
-  dittoContentRequest = $.get(requestUrl, function(data) {
+  dittoContentRequest = dittoGetText(requestUrl).done(function(data) {
     if (normalizeNav(getHash().nav) !== normalizedNav) {
       return;
     }

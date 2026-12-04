@@ -17,6 +17,8 @@ var CONFIG = {
   // sidebar file
   sidebar_file: "sidebar.md",
 
+  content_revision: "20251019-epub",
+
   // where the docs are actually stored on github - so you can edit
   base_url: "https://github.com/codeyu/the-wisdom-of-trade-stocks/edit/master",
 };
