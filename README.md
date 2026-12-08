@@ -12,4 +12,9 @@
 - [笑傲股市（威廉·欧奈尔）](/books/how-to-make-money-in-stocks/)
 - [股票魔法师（马克·米勒维尼）](/books/stock-market-wizard/)
 - [股票大作手回忆录（勒菲弗 / 利弗莫尔）](/books/reminiscences-of-a-stock-operator/)
+- [海龟交易法则（柯蒂斯·费思）](/books/turtle-trading-rules/)
+- [格雷厄姆精解证券分析](/books/graham-security-analysis/)
+- [金融炼金术（索罗斯）](/books/alchemy-of-finance/)
+- [专业投机原理（维克多·斯波朗迪）](/books/trader-vic/)
+- [期货市场技术分析（约翰·墨菲）](/books/technical-analysis-futures-markets/)
 

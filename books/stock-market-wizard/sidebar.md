@@ -30,7 +30,12 @@
 - [笑傲股市](/books/how-to-make-money-in-stocks/)
 - [股票魔法师](/books/stock-market-wizard/)
 - [股票大作手回忆录](/books/reminiscences-of-a-stock-operator/)
+- [海龟交易法则](/books/turtle-trading-rules/)
+- [格雷厄姆精解证券分析](/books/graham-security-analysis/)
+- [金融炼金术](/books/alchemy-of-finance/)
+- [专业投机原理](/books/trader-vic/)
+- [期货市场技术分析](/books/technical-analysis-futures-markets/)
 
 ## 其他
-- [源码](https://github.com/codeyu/the-wisdom-of-trade-stocks)
-- [反馈意见](https://github.com/codeyu/the-wisdom-of-trade-stocks/issues)
+- [源码](https://github.com/dy020093/the-wisdom-of-trade-stocks)
+- [反馈意见](https://github.com/dy020093/the-wisdom-of-trade-stocks/issues)
