@@ -1,6 +1,5 @@
 # 第十二章 第二阶段：1986年7月～1986年11月
 
-
 ### 1986年7月21日 星期一
 
 在我脑中始终盘绕着螺旋式通货紧缩的可能性。事实上，在历时实验开始的时候，这一念头占据了主要的地位，最后，我终于放弃了这一想法，倾向于牛市市场的观点，但在控制对照阶段，我仍在继续推敲这个观点，并且偶尔照此行事。
@@ -37,13 +36,9 @@
 
 ![177](images/Image00078.jpg)
 
-![177](images/Image00078.jpg)
-
 ### 1986年7月31日 星期四 夜
 
 星期二那天，我从星期一售出的S&P指数期货中获得了为数不多的利润，同时我还轧平了债券头寸，只不过是为了能够在更高的价位上再抛售一部分。
-
-![178](images/Image00079.jpg)
 
 ![178](images/Image00079.jpg)
 
@@ -73,11 +68,7 @@
 
 ![181](images/Image00080.jpg)
 
-![181](images/Image00080.jpg)
-
 现在我该怎样做呢？悲观前景预测的基础是石油价格的崩溃，是否应该放弃这一观点再回到牛市论的立场上呢？这是我的第一个念头，不过我有些踌躇，因为我了解太多的不利因素，石油只是其中的一个，后面还有很多，其中影响最大的就是美元的疲软。在美元回稳以前，我宁愿保持谨慎。
-
-![182](images/Image00081.jpg)
 
 ![182](images/Image00081.jpg)
 
@@ -93,73 +84,39 @@
 
 ![184](images/Image00082.jpg)
 
-![184](images/Image00082.jpg)
-
 现在我要准备结束实际的第二阶段了。它并没有构成一个转折点，只是牛市市场的一曲间奏。我将恢复较为闲适的管理风格，而不再像最近这样不断地进行自我检查。基金的状态很好，当然股票多头最好能再扩展一些，还可以冒险建立一个石油的多头头寸。
 
 在上个月里所进行的相当激烈的调整，见图13-1至图13-12。
 
 ![JRT37](images/Image00083.jpg)
 
-![JRT37](images/Image00083.jpg)
-
 ![JRT37A](images/Image00084.jpg)
-
-![JRT37A](images/Image00084.jpg)
-
-![186](images/Image00085.jpg)
 
 ![186](images/Image00085.jpg)
 
 ![JRT38](images/Image00086.jpg)
 
-![JRT38](images/Image00086.jpg)
-
 ![JRT39](images/Image00087.jpg)
-
-![JRT39](images/Image00087.jpg)
-
-![JRT39A](images/Image00088.jpg)
 
 ![JRT39A](images/Image00088.jpg)
 
 ![JRT40](images/Image00089.jpg)
 
-![JRT40](images/Image00089.jpg)
-
 ![189](images/Image00090.jpg)
-
-![189](images/Image00090.jpg)
-
-![JRT41](images/Image00091.jpg)
 
 ![JRT41](images/Image00091.jpg)
 
 ![JRT41A](images/Image00092.jpg)
 
-![JRT41A](images/Image00092.jpg)
-
 ![JRT42](images/Image00093.jpg)
-
-![JRT42](images/Image00093.jpg)
-
-![191](images/Image00094.jpg)
 
 ![191](images/Image00094.jpg)
 
 ![JRT43](images/Image00095.jpg)
 
-![JRT43](images/Image00095.jpg)
-
-![JRT43A](images/Image00096.jpg)
-
 ![JRT43A](images/Image00096.jpg)
 
 ![JRT44](images/Image00097.jpg)
-
-![JRT44](images/Image00097.jpg)
-
-![193](images/Image00098.jpg)
 
 ![193](images/Image00098.jpg)
 
@@ -168,8 +125,6 @@
 上周一，受铂市场高涨的影响，黄金突破了400美元大关，出现了狂抛债券和股票的风潮。对于抛售，我未加理睬，到了星期四，道琼斯指数创下新高，似乎证明我是对的。但其他指数并未尾追而上。星期五，整个市场又趋于疲软。股市的主导力量也发生了变化，循环性股票和石油股走向前列，而收益丰厚的老牌主流股票则表现不佳。我确信，这是税法在起作用：长期资本收益的税率明年将被提高。与此同时，市场还在关注着通货膨胀。我的战略观点从未改变，只要各国当局能够协调他们的政策，和缓的经济增长将会持续下去。美元的相对稳定鼓舞了我，不过，股票市场看来还要考验股指的下行支撑力度，就目前情况来看，我认为道琼斯指数调整的幅度不会超过40点。尽管如此，我还是决定削减一半的S&P期货头寸，为的是可以保持主动。
 
 日本股票与债券市场的回落令基金蒙受了损失，不过对此我是无能为力的。
-
-![194](images/Image00099.jpg)
 
 ![194](images/Image00099.jpg)
 
@@ -189,10 +144,6 @@
 
 ![196](images/Image00100.jpg)
 
-![196](images/Image00100.jpg)
-
-![197](images/Image00101.jpg)
-
 ![197](images/Image00101.jpg)
 
 ### 1986年9月28日 星期日
@@ -206,10 +157,6 @@
 世界经济长期疲软不振，结果是货币刺激导致了规模巨大的金融资产市场的兴盛。“真实”经济与“金融”经济之间的不平衡导致了紧张的状态，已经威胁到国际合作的基础，要想避免一场大崩溃，就必须启动一个新的运行机制。不幸的是，迄今为止尚未发现任何有创造性的新政策的信号，喧嚣在耳旁的只有盟国间喋喋不休的争吵。现在还谈不上做出怎样打破僵局的预测，我只能谈到三种可能性：
 
 ![199](images/Image00102.jpg)
-
-![199](images/Image00102.jpg)
-
-![200](images/Image00103.jpg)
 
 ![200](images/Image00103.jpg)
 
@@ -242,10 +189,6 @@
 整个情况有点令人尴尬，当我正在大写特写所谓“一代兴盛”的时候，却被“罕见的崩盘”所套牢，然而事实就是如此，我确信，日本股票市场的崩溃将成为金融史上的一座里程碑。不论同谁相比，这场崩溃都可以算是经典式的，我们很可能也将会在自己的市场中目睹同样的过程。日本市场，从总体上讲，被过分地高估了。这种狂热逐渐地弥漫开来，从我自己的表现中就可以看出。日本央行的总裁澄田智，曾经反复发出警告，但市场对此置若罔闻。我刚刚听说单位信托曾经口头许诺保证投资者9%的收益—简直是天方夜谭。我本来应该能够注意到投机过热的信号，但我未能给予应有的重视。
 
 ![203](images/Image00104.jpg)
-
-![203](images/Image00104.jpg)
-
-![204](images/Image00105.jpg)
 
 ![204](images/Image00105.jpg)
 
@@ -281,11 +224,7 @@
 
 ![208](images/Image00106.jpg)
 
-![208](images/Image00106.jpg)
-
 股票市场的反弹将暴露出证券组合保险的缺陷，这样续行下跌时反倒安全一些。我预计，再次降低利率后将会出现一轮这样的下挫行情，同时，股票市场将会再次考验最近的高位。在其他方向上，情况大致相同。只不过受此前税务因素诱发的各种抛售的影响，将会出现一次有力的年终反弹。当然，11月份的选举也会影响市场，具体方向则不得而知。
-
-![209](images/Image00107.jpg)
 
 ![209](images/Image00107.jpg)
 
@@ -299,8 +238,6 @@
 
 ![JRT45](images/Image00108.jpg)
 
-![JRT45](images/Image00108.jpg)
-
 当然，如果美国经济能够比我所设想的更强有力，德国马克的贬值可能会比日元厉害得多，因为它的波动幅度更大，因此，这一头寸不是毫无风险的，不过，我觉得美元不会再升值了。我的主要危险是在债券以及一个新形成的交叉头寸：债券多头与股票指数期货空头。并不是我不信任经济统计数据，而是因为这些数据所确认的只不过是税制改革之前一次短暂的兴旺；对于石油问题我也有自己的见解。现在我的主要忧虑是定于下星期二举行的选举，因为无法估计它的可能影响。困难还在于，由于最近所遭受的亏损，我的亏损承受能力下降了，这既表现在宏观操作上，在中国之行前安排的套头交易付出了昂贵的代价，也同时表现在投资组合方面，后者仍然有待于调整。因此，我觉得自己的头寸有些过于缺乏保护，不免令人紧张。
 
 ### 1986年11月8日 星期六
@@ -309,13 +246,7 @@
 
 ![212](images/Image00109.jpg)
 
-![212](images/Image00109.jpg)
-
 ![JRT46](images/Image00110.jpg)
-
-![JRT46](images/Image00110.jpg)
-
-![JRT46A](images/Image00111.jpg)
 
 ![JRT46A](images/Image00111.jpg)
 
@@ -329,10 +260,6 @@
 
 ![JRT47](images/Image00112.jpg)
 
-![JRT47](images/Image00112.jpg)
-
-![JRT47A](images/Image00113.jpg)
-
 ![JRT47A](images/Image00113.jpg)
 
 注：① 以美元计算的价格百分比变化是以表中第一日的数据为基数的，该数据取自纽约收盘价。
@@ -343,13 +270,7 @@
 
 ![JRT48](images/Image00114.jpg)
 
-![JRT48](images/Image00114.jpg)
-
 ![JRT48A](images/Image00115.jpg)
-
-![JRT48A](images/Image00115.jpg)
-
-![JRT49](images/Image00116.jpg)
 
 ![JRT49](images/Image00116.jpg)
 
@@ -357,13 +278,7 @@
 
 ![JRT50](images/Image00117.jpg)
 
-![JRT50](images/Image00117.jpg)
-
 ![JRT50B](images/Image00118.jpg)
-
-![JRT50B](images/Image00118.jpg)
-
-![JRT51](images/Image00119.jpg)
 
 ![JRT51](images/Image00119.jpg)
 
@@ -373,25 +288,13 @@
 
 ![JRT52](images/Image00120.jpg)
 
-![JRT52](images/Image00120.jpg)
-
 ![JRT52B](images/Image00121.jpg)
-
-![JRT52B](images/Image00121.jpg)
-
-![JRT53](images/Image00122.jpg)
 
 ![JRT53](images/Image00122.jpg)
 
 ![JRT54](images/Image00123.jpg)
 
-![JRT54](images/Image00123.jpg)
-
 ![JRT54A](images/Image00124.jpg)
-
-![JRT54A](images/Image00124.jpg)
-
-![JRT55](images/Image00125.jpg)
 
 ![JRT55](images/Image00125.jpg)
 

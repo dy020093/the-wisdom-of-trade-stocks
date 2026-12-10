@@ -154,8 +154,6 @@ N的计算公式如下：
 
 ![figure](images/00007.jpg)
 
-![figure](images/00007.jpg)
-
 其中：
 
 PDN=前一日的N值
@@ -180,11 +178,7 @@ TR=当日的真实波动幅度
 
 ![figure](images/00013.jpg)
 
-![figure](images/00013.jpg)
-
 或者
-
-![figure](images/00017.jpg)
 
 ![figure](images/00017.jpg)
 
@@ -199,8 +193,6 @@ N=0.014 1
 账户规模=1 000 000美元
 
 每一点数所代表的美元=42 000（每份合约代表42 000加仑民用燃料油，以美元报价）
-
-![figure](images/00021.jpg)
 
 ![figure](images/00021.jpg)
 

@@ -56,8 +56,6 @@
 
 ![figure](images/00023.jpg)
 
-![figure](images/00023.jpg)
-
 图5.1 处在第一阶段的Amgen公司（AMGN），1987—1989年
 
 不需要去抄底
@@ -74,11 +72,7 @@
 
 ![figure](images/00025.jpg)
 
-![figure](images/00025.jpg)
-
 图5.2a Amgen（AMGN）每日价格，从阶段一过渡到阶段二，1987—1989年
-
-![figure](images/00026.jpg)
 
 ![figure](images/00026.jpg)
 
@@ -112,8 +106,6 @@
 
 ![figure](images/00029.jpg)
 
-![figure](images/00029.jpg)
-
 图5.3 Amgen（AMGN）处在第二阶段：1992年
 
 > · 200日均线已呈现上涨趋势。
@@ -131,8 +123,6 @@
 > 第三阶段——到顶时期：分配利润
 
 就像老话说的一样，天下无不散的宴席，所有好的事情都会有尽头。在股市中，股价一样不能无限期增长。在某些时候，净利润尽管仍旧在增长，但增长幅度会只有几个百分点。股价也许仍在攀升，但将其趋势向下拉的力量越来越大，股票波动性也逐渐增加。
-
-![figure](images/00031.jpg)
 
 ![figure](images/00031.jpg)
 
@@ -162,8 +152,6 @@
 
 ![figure](images/00034.jpg)
 
-![figure](images/00034.jpg)
-
 图5.5 Amgen（AMGN）处在第四阶段，1993年
 
 第四阶段的特点
@@ -188,13 +176,9 @@
 
 ![figure](images/00035.jpg)
 
-![figure](images/00035.jpg)
-
 图5.6 Amgen（AMGN），1989—1997年
 
 Amgen是观察股票走过各个阶段最好的例子．你可以清楚地看到为什么你要尽量处在第二阶段。
-
-![figure](images/00037.jpg)
 
 ![figure](images/00037.jpg)
 
@@ -204,21 +188,15 @@ F5网络很快从第三阶段过渡到第四阶段，并在短短8个月内就�
 
 ![figure](images/00040.jpg)
 
-![figure](images/00040.jpg)
-
 图5.8 Weight Watch公司（WTW），2009—2012年
 
 Weight Watch公司在2011年5月股价触顶，但它在第三阶段停留了一年之久。
 
 ![figure](images/00043.jpg)
 
-![figure](images/00043.jpg)
-
 图5.9 Novell（NOVL），1989—1998年
 
 Novell公司股价在1993年达到最高值。之后在1995年看似上涨并又套住了一些投资者。在之后长达5年的第四阶段，公司股价下跌了超过80%。
-
-![figure](images/00046.jpg)
 
 ![figure](images/00046.jpg)
 
@@ -244,8 +222,6 @@ Novell没能过渡到第二阶段。
 
 ![figure](images/00120.jpg)
 
-![figure](images/00120.jpg)
-
 图5.11 Amgen，1987—1994年
 
 1992年，Amgen在完成第三阶段前出现了两个价格高峰，之后马上进入第四阶段，股价快速下跌。
@@ -256,13 +232,9 @@ Novell没能过渡到第二阶段。
 
 ![figure](images/00050.jpg)
 
-![figure](images/00050.jpg)
-
 图5.12 Deckers（DECK）户外，2006—2008年
 
 2008年，Decker户外公司在经历了5个价格基地后到达第三阶段。
-
-![figure](images/00051.jpg)
 
 ![figure](images/00051.jpg)
 
@@ -284,8 +256,6 @@ Novell没能过渡到第二阶段。
 
 ![figure](images/00054.jpg)
 
-![figure](images/00054.jpg)
-
 图5.14 Netflix（NFLX），2008—2012年
 
 2011年7月，Netflix股价在机构投资者竞相退出的时候股价跌到了40周均线下方。
@@ -296,13 +266,9 @@ Novell没能过渡到第二阶段。
 
 ![figure](images/00056.jpg)
 
-![figure](images/00056.jpg)
-
 图5.15 花旗集团，2004—2009年
 
 2007年年末及2008年年初，远在金融危机到来之前，花旗集团股票就已经发出了数次警告。
-
-![figure](images/00059.jpg)
 
 ![figure](images/00059.jpg)
 
@@ -318,21 +284,15 @@ Novell没能过渡到第二阶段。
 
 ![figure](images/00060.jpg)
 
-![figure](images/00060.jpg)
-
 图5.17 Vicor公司（VICR），1990—1993年
 
 在净利润发生实质变化的报告公布之前，Vicor公司股价已经下跌了近70%。
 
 ![figure](images/00062.jpg)
 
-![figure](images/00062.jpg)
-
 图5.18 Crocs（CROX），2006—2009年
 
 从Crocs股票的每周价格表里面，我们能清楚地看出随着股票从第二阶段过渡到第四阶段，机构们竞相砍仓快速离场。
-
-![figure](images/00063.jpg)
 
 ![figure](images/00063.jpg)
 
@@ -348,8 +308,6 @@ GMCR的净利润在公司股价下跌了80％后才显示出增速的明显放�
 
 ![figure](images/00066.jpg)
 
-![figure](images/00066.jpg)
-
 图5.20 CMG公司，2011—2012年
 
 > 关键的价格变化是重要的信号
@@ -358,13 +316,9 @@ GMCR的净利润在公司股价下跌了80％后才显示出增速的明显放�
 
 ![figure](images/00068.jpg)
 
-![figure](images/00068.jpg)
-
 图5.21 Crocs（CROX），2007年
 
 Crocs公司股价在公布出高于预期的净利润后快速下跌。这只是后面长达一年的暴跌的开始。
-
-![figure](images/00071.jpg)
 
 ![figure](images/00071.jpg)
 
@@ -380,13 +334,9 @@ Crocs公司出现最大单日跌幅的那周单周跌幅也最大，且交易量
 
 ![figure](images/00073.jpg)
 
-![figure](images/00073.jpg)
-
 图5.23 Opentable公司，2011年
 
 Opentable公司公布净利润后交易量突然变大，并开始剧烈下跌。
-
-![figure](images/00074.jpg)
 
 ![figure](images/00074.jpg)
 
@@ -396,13 +346,9 @@ Opentable公司公布净利润后交易量突然变大，并开始剧烈下跌�
 
 ![figure](images/00076.jpg)
 
-![figure](images/00076.jpg)
-
 图5.25 Illumia公司（OPEN），2011年
 
 Illumia在相当不错的净利润公布后仍旧出现价格巨跌。股价在其下一个净利润报告公布前已经下跌了50%。这一期报告中，公司出现净亏损。
-
-![figure](images/00143.jpg)
 
 ![figure](images/00143.jpg)
 

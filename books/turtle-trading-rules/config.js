@@ -16,7 +16,7 @@ var CONFIG = {
 
   sidebar_file: "sidebar.md",
 
-  content_revision: "20251207-epub",
+  content_revision: "20251210-dedupe",
 
   base_url:
     "https://github.com/dy020093/the-wisdom-of-trade-stocks/edit/master/books/turtle-trading-rules",

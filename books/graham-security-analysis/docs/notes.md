@@ -1,6 +1,5 @@
 # 注释
 
-
 序言 证券分析，是科学还是艺术
 
 1 . Lucien O. Hooper, “Should Security Analysts Have a Professional Rating? The Negative Case,” The Analysts Journal (January 1945), p.41.

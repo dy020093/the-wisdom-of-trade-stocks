@@ -65,6 +65,40 @@ def extract_epub_images(book: epub.EpubBook, images_dir: Path) -> dict[str, str]
     return mapping
 
 
+_IMAGE_LINE = re.compile(r"^!\[[^\]]*\]\(([^)]+)\)\s*$")
+
+
+def dedupe_consecutive_image_blocks(md: str) -> str:
+    """Remove back-to-back duplicate ![alt](images/...) blocks (blank lines allowed)."""
+    lines = md.split("\n")
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = _IMAGE_LINE.match(line.strip()) if line.strip() else None
+        if not m:
+            out.append(line)
+            i += 1
+            continue
+        src = m.group(1)
+        out.append(line)
+        i += 1
+        while i < len(lines):
+            j = i
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j >= len(lines):
+                break
+            m2 = _IMAGE_LINE.match(lines[j].strip())
+            if m2 and m2.group(1) == src:
+                i = j + 1
+                continue
+            break
+    result = "\n".join(out)
+    result = re.sub(r"\n{3,}", "\n\n", result)
+    return (result.strip() + "\n") if result.strip() else ""
+
+
 def _image_markdown(img: Tag, doc_href: str, image_map: dict[str, str]) -> str | None:
     src = (img.get("src") or "").strip()
     if not src or src.startswith("data:"):
@@ -133,6 +167,8 @@ def html_to_markdown(html: str, doc_href: str = "", image_map: dict[str, str] | 
     blocks: list[str] = []
     for el in root.find_all(["h1", "h2", "h3", "h4", "p", "blockquote", "img"]):
         if el.name == "img":
+            if el.find_parent(["p", "blockquote", "td", "th", "li", "a", "h1", "h2", "h3", "h4"]):
+                continue
             line = _image_markdown(el, doc_href, image_map)
             if line:
                 blocks.append(line)
@@ -148,7 +184,7 @@ def html_to_markdown(html: str, doc_href: str = "", image_map: dict[str, str] | 
 
     md = "\n\n".join(blocks)
     md = re.sub(r"\n{3,}", "\n\n", md)
-    return md.strip() + "\n"
+    return dedupe_consecutive_image_blocks(md.strip() + "\n")
 
 
 def get_doc_html(book: epub.EpubBook, href: str) -> str:

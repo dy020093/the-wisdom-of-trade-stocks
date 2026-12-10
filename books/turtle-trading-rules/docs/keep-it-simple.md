@@ -28,8 +28,6 @@
 
 ![figure](images/00034.jpg)
 
-![figure](images/00034.jpg)
-
 图8–1 衰落与风险
 
 简单行事，抓住核心
