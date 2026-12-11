@@ -163,6 +163,7 @@ function initialize() {
   }
 
   init_sidebar_toggle();
+  init_reader_notes();
 
   // page router
   router();
@@ -362,14 +363,19 @@ function create_page_anchors() {
       $(this).addClass(replace_symbols(content));
       this.id = replace_symbols(content);
       $(this).hover(function () {
-        $(this).html(content +
-          ' <a href="#' + location.hash.split('#')[1] +
-          '#' +
-          replace_symbols(content) +
-          '" class="section-link">§</a> <a href="#' +
-          location.hash.split('#')[1] + '" onclick="goTop()">⇧</a>');
+        var $heading = $(this);
+        if ($heading.find("a.section-link").length) {
+          return;
+        }
+        var anchor = replace_symbols(content);
+        var nav = location.hash.split("#")[1] || "";
+        $heading.append(
+          '<span class="section-anchor-tools"> <a href="#' + nav +
+          "#" + anchor + '" class="section-link">§</a> <a href="#' +
+          nav + '" class="section-top" onclick="goTop()">⇧</a></span>'
+        );
       }, function () {
-        $(this).html(content);
+        $(this).find("span.section-anchor-tools").remove();
       });
       $(this).on('click', 'a.section-link', function(event) {
         event.preventDefault();
@@ -422,6 +428,7 @@ function show_loading() {
   }
   $(ditto.loading_id).show();
   $(ditto.content_id).html('');  // clear content
+  closeReaderNoteFloaters();
 
   // infinite loop until clearInterval() is called on loading
   dittoLoadingTimer = setInterval(function() {
@@ -516,6 +523,8 @@ function router() {
       Prism.highlightElement(this);
     });
 
+    restoreReaderNotes();
+
     var perc = ditto.save_progress ? store.get('page-progress') || 0 : 0;
 
     if (sectionId) {
@@ -583,3 +592,722 @@ function router() {
 }
 
 ditto.run = initialize;
+
+var readerNoteDraft = null;
+var readerNoteEditingId = null;
+var readerNotesMemory = [];
+var readerNoteIgnoreScroll = false;
+
+function readerNotesPageKey() {
+  return location.pathname + "::" + normalizeNav(getHash().nav);
+}
+
+function loadReaderNotes() {
+  if (typeof store !== "undefined" && store.enabled) {
+    var data = store.get("reader-notes");
+    if (Array.isArray(data)) {
+      return data.slice();
+    }
+    return [];
+  }
+  return readerNotesMemory.slice();
+}
+
+function saveReaderNotes(list) {
+  readerNotesMemory = list.slice();
+  if (typeof store !== "undefined" && store.enabled) {
+    try {
+      store.set("reader-notes", list);
+    } catch (err) {
+      window.alert("备注太多，浏览器无法继续保存。");
+    }
+  }
+}
+
+function notesForCurrentPage() {
+  var page = readerNotesPageKey();
+  return loadReaderNotes().filter(function (item) {
+    return item && item.page === page;
+  });
+}
+
+function findReaderNote(id) {
+  var all = loadReaderNotes();
+  for (var i = 0; i < all.length; i++) {
+    if (all[i] && all[i].id === id) {
+      return all[i];
+    }
+  }
+  return null;
+}
+
+function buildTextIndex(root) {
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+  var text = "";
+  var spans = [];
+  var node = walker.nextNode();
+  while (node) {
+    var value = node.nodeValue || "";
+    var parent = node.parentNode;
+    if (value && parent && parent.nodeName !== "SCRIPT" && parent.nodeName !== "STYLE") {
+      var skip = false;
+      if (parent.closest) {
+        skip = !!(parent.closest(".section-anchor-tools") || parent.closest(".reader-note-ui"));
+      }
+      if (!skip) {
+        spans.push({
+          node: node,
+          start: text.length,
+          end: text.length + value.length
+        });
+        text += value;
+      }
+    }
+    node = walker.nextNode();
+  }
+  return { text: text, spans: spans };
+}
+
+function flatOffset(index, container, offset) {
+  if (!container) {
+    return -1;
+  }
+  if (container.nodeType === 3) {
+    for (var i = 0; i < index.spans.length; i++) {
+      if (index.spans[i].node === container) {
+        return index.spans[i].start + offset;
+      }
+    }
+    return -1;
+  }
+  if (container.nodeType !== 1) {
+    return -1;
+  }
+  var child = container.childNodes[offset];
+  var k;
+  if (!child) {
+    var end = -1;
+    for (k = 0; k < index.spans.length; k++) {
+      if (container.contains(index.spans[k].node)) {
+        end = index.spans[k].end;
+      }
+    }
+    return end;
+  }
+  for (k = 0; k < index.spans.length; k++) {
+    var indexed = index.spans[k].node;
+    if (indexed === child || (child.nodeType === 1 && child.contains(indexed))) {
+      return index.spans[k].start;
+    }
+  }
+  for (k = 0; k < index.spans.length; k++) {
+    if (child.compareDocumentPosition(index.spans[k].node) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      return index.spans[k].start;
+    }
+  }
+  return index.text.length;
+}
+
+function closestReaderMark(node) {
+  var el = node && node.nodeType === 3 ? node.parentNode : node;
+  while (el && el.nodeType === 1) {
+    if (el.classList && el.classList.contains("reader-hl")) {
+      return el;
+    }
+    el = el.parentNode;
+  }
+  return null;
+}
+
+function locateQuoteCandidates(full, ann) {
+  var quote = ann && ann.quote;
+  if (!quote) {
+    return [];
+  }
+  var found = [];
+  var from = 0;
+  while (from <= full.length) {
+    var at = full.indexOf(quote, from);
+    if (at < 0) {
+      break;
+    }
+    var score = 0;
+    if (ann.prefix) {
+      var pre = full.slice(Math.max(0, at - ann.prefix.length), at);
+      if (pre === ann.prefix) {
+        score += 2;
+      } else if (pre && ann.prefix.slice(-8) === pre.slice(-8)) {
+        score += 1;
+      }
+    }
+    if (ann.suffix) {
+      var suf = full.slice(at + quote.length, at + quote.length + ann.suffix.length);
+      if (suf === ann.suffix) {
+        score += 2;
+      }
+    }
+    found.push({ at: at, score: score });
+    from = at + Math.max(quote.length, 1);
+  }
+  found.sort(function (a, b) {
+    return b.score - a.score;
+  });
+  return found;
+}
+
+function rangeHitsMark(root, start, end) {
+  var index = buildTextIndex(root);
+  for (var i = 0; i < index.spans.length; i++) {
+    var span = index.spans[i];
+    if (span.end <= start || span.start >= end) {
+      continue;
+    }
+    if (closestReaderMark(span.node)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function wrapTextSlice(node, from, to, id, hasNote) {
+  var text = node.nodeValue || "";
+  var before = text.slice(0, from);
+  var mid = text.slice(from, to);
+  var after = text.slice(to);
+  if (!mid) {
+    return;
+  }
+  var mark = document.createElement("mark");
+  mark.className = hasNote ? "reader-hl has-note" : "reader-hl";
+  mark.setAttribute("data-note-id", id);
+  mark.setAttribute("tabindex", "0");
+  mark.title = hasNote ? "点击查看或修改备注" : "点击写备注";
+  mark.appendChild(document.createTextNode(mid));
+  var parent = node.parentNode;
+  if (before) {
+    parent.insertBefore(document.createTextNode(before), node);
+  }
+  parent.insertBefore(mark, node);
+  if (after) {
+    parent.insertBefore(document.createTextNode(after), node);
+  }
+  parent.removeChild(node);
+}
+
+function wrapFlat(root, start, end, id, hasNote) {
+  var index = buildTextIndex(root);
+  var pieces = [];
+  for (var i = 0; i < index.spans.length; i++) {
+    var span = index.spans[i];
+    var from = Math.max(start, span.start);
+    var to = Math.min(end, span.end);
+    if (from < to) {
+      pieces.push({
+        node: span.node,
+        from: from - span.start,
+        to: to - span.start
+      });
+    }
+  }
+  for (var j = pieces.length - 1; j >= 0; j--) {
+    wrapTextSlice(pieces[j].node, pieces[j].from, pieces[j].to, id, hasNote);
+  }
+  return pieces.length > 0;
+}
+
+function applyNoteMark(root, ann) {
+  if (!root || !ann || !ann.quote) {
+    return false;
+  }
+  if (root.querySelector('mark.reader-hl[data-note-id="' + ann.id + '"]')) {
+    return true;
+  }
+  var index = buildTextIndex(root);
+  var candidates = locateQuoteCandidates(index.text, ann);
+  for (var i = 0; i < candidates.length; i++) {
+    var at = candidates[i].at;
+    var end = at + ann.quote.length;
+    if (!rangeHitsMark(root, at, end)) {
+      return wrapFlat(root, at, end, ann.id, !!ann.note);
+    }
+  }
+  return false;
+}
+
+function unwrapNoteMarks(id) {
+  var root = document.querySelector(ditto.content_id);
+  if (!root) {
+    return;
+  }
+  var marks = root.querySelectorAll('mark.reader-hl[data-note-id="' + id + '"]');
+  var parents = [];
+  for (var i = 0; i < marks.length; i++) {
+    var mark = marks[i];
+    var parent = mark.parentNode;
+    while (mark.firstChild) {
+      parent.insertBefore(mark.firstChild, mark);
+    }
+    parent.removeChild(mark);
+    parents.push(parent);
+  }
+  for (var j = 0; j < parents.length; j++) {
+    if (parents[j].normalize) {
+      parents[j].normalize();
+    }
+  }
+}
+
+function syncMarkNoteState(id, note) {
+  var root = document.querySelector(ditto.content_id);
+  if (!root) {
+    return;
+  }
+  var marks = root.querySelectorAll('mark.reader-hl[data-note-id="' + id + '"]');
+  for (var i = 0; i < marks.length; i++) {
+    marks[i].classList.toggle("has-note", !!note);
+    marks[i].title = note || "点击写备注";
+  }
+}
+
+function captureReaderSelection() {
+  var sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+    return null;
+  }
+  var range = sel.getRangeAt(0);
+  var root = document.querySelector(ditto.content_id);
+  if (!root || !root.contains(range.commonAncestorContainer)) {
+    return null;
+  }
+  if ($(range.commonAncestorContainer).closest(".reader-note-ui, .section-anchor-tools").length) {
+    return null;
+  }
+  var index = buildTextIndex(root);
+  var start = flatOffset(index, range.startContainer, range.startOffset);
+  var end = flatOffset(index, range.endContainer, range.endOffset);
+  if (start < 0 || end < 0 || end <= start) {
+    return null;
+  }
+  var quote = index.text.slice(start, end);
+  if (!quote.replace(/\s/g, "").length || quote.length > 1500) {
+    return null;
+  }
+  var overlapId = null;
+  for (var i = 0; i < index.spans.length; i++) {
+    var span = index.spans[i];
+    if (span.end <= start || span.start >= end) {
+      continue;
+    }
+    var mark = closestReaderMark(span.node);
+    if (mark) {
+      overlapId = mark.getAttribute("data-note-id");
+      break;
+    }
+  }
+  var rects = range.getClientRects();
+  var rect = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+  return {
+    quote: quote,
+    prefix: index.text.slice(Math.max(0, start - 32), start),
+    suffix: index.text.slice(end, Math.min(index.text.length, end + 32)),
+    overlapId: overlapId,
+    rect: rect
+  };
+}
+
+function placeReaderFloat($el, rect) {
+  var width = $el.outerWidth();
+  var height = $el.outerHeight();
+  var top = rect.top - height - 8;
+  if (top < 8) {
+    top = rect.bottom + 8;
+  }
+  if (top + height > window.innerHeight - 8) {
+    top = Math.max(8, window.innerHeight - height - 8);
+  }
+  var left = rect.left + (rect.width || 0) / 2 - width / 2;
+  if (left < 8) {
+    left = 8;
+  }
+  if (left + width > window.innerWidth - 8) {
+    left = Math.max(8, window.innerWidth - width - 8);
+  }
+  $el.css({ top: top + "px", left: left + "px" });
+}
+
+function hideReaderNoteBar() {
+  readerNoteDraft = null;
+  $("#reader_note_bar").hide();
+}
+
+function hideReaderNotePop() {
+  readerNoteEditingId = null;
+  $("#reader_note_pop").hide();
+}
+
+function hideReaderNotesPanel() {
+  $("#reader_notes_panel").hide();
+}
+
+function closeReaderNoteFloaters() {
+  hideReaderNoteBar();
+  hideReaderNotePop();
+}
+
+function updateReaderNotesButton() {
+  var $btn = $("#reader_notes_btn");
+  if (!$btn.length) {
+    return;
+  }
+  var count = notesForCurrentPage().length;
+  $btn.text(count ? "备注 (" + count + ")" : "备注");
+}
+
+function renderReaderNotesList() {
+  var $list = $("#reader_notes_list");
+  if (!$list.length) {
+    return;
+  }
+  $list.empty();
+  var notes = notesForCurrentPage().slice().sort(function (a, b) {
+    return (b.created || 0) - (a.created || 0);
+  });
+  if (!notes.length) {
+    $list.append(
+      $("<div class='reader-notes-empty'></div>").text("选中正文后点「划线」或「备注」。划线会留在原文上，备注写在划线里，只保存在这台浏览器。")
+    );
+    return;
+  }
+  for (var i = 0; i < notes.length; i++) {
+    var ann = notes[i];
+    var $item = $("<button type='button' class='reader-notes-item'></button>");
+    $item.attr("data-note-id", ann.id);
+    $item.append($("<span class='reader-notes-quote'></span>").text(ann.quote));
+    if (ann.note) {
+      $item.append($("<span class='reader-notes-text'></span>").text(ann.note));
+    } else {
+      $item.append($("<span class='reader-notes-text is-empty'></span>").text("未写备注"));
+    }
+    if (!document.querySelector(ditto.content_id + ' mark.reader-hl[data-note-id="' + ann.id + '"]')) {
+      $item.append($("<span class='reader-notes-missing'></span>").text("原文已变化，划线未能对齐"));
+    }
+    $list.append($item);
+  }
+}
+
+function refreshReaderNotesPanel() {
+  updateReaderNotesButton();
+  if ($("#reader_notes_panel").is(":visible")) {
+    renderReaderNotesList();
+  }
+}
+
+function showReaderNotesPanel() {
+  renderReaderNotesList();
+  $("#reader_notes_panel").show();
+}
+
+function showReaderNoteBar(draft) {
+  if ($("#reader_note_pop").is(":visible")) {
+    return;
+  }
+  readerNoteDraft = draft;
+  var $bar = $("#reader_note_bar");
+  if (draft.overlapId) {
+    $bar.find('[data-act="mark"]').hide();
+    $bar.find('[data-act="note"]').text("编辑备注");
+  } else {
+    $bar.find('[data-act="mark"]').show();
+    $bar.find('[data-act="note"]').text("备注");
+  }
+  $bar.css("display", "inline-block");
+  placeReaderFloat($bar, draft.rect);
+}
+
+function openReaderNoteEditor(id, rect) {
+  var ann = findReaderNote(id);
+  if (!ann) {
+    return;
+  }
+  readerNoteEditingId = id;
+  hideReaderNoteBar();
+  var $pop = $("#reader_note_pop");
+  $pop.find(".reader-note-quote").text(ann.quote);
+  $pop.find("textarea").val(ann.note || "");
+  $pop.css("display", "block");
+  if (!rect) {
+    rect = {
+      top: 120,
+      bottom: 148,
+      left: Math.max(16, window.innerWidth - 320),
+      width: 40,
+      height: 20
+    };
+  }
+  placeReaderFloat($pop, rect);
+  window.setTimeout(function () {
+    $pop.find("textarea").focus();
+  }, 0);
+}
+
+function addReaderNote(draft, openEditor) {
+  if (!draft) {
+    return;
+  }
+  if (draft.overlapId) {
+    openReaderNoteEditor(draft.overlapId, draft.rect);
+    return;
+  }
+  var ann = {
+    id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    page: readerNotesPageKey(),
+    quote: draft.quote,
+    prefix: draft.prefix,
+    suffix: draft.suffix,
+    note: "",
+    created: Date.now()
+  };
+  var all = loadReaderNotes();
+  all.push(ann);
+  saveReaderNotes(all);
+  var root = document.querySelector(ditto.content_id);
+  applyNoteMark(root, ann);
+  if (window.getSelection) {
+    var sel = window.getSelection();
+    if (sel && sel.removeAllRanges) {
+      sel.removeAllRanges();
+    }
+  }
+  hideReaderNoteBar();
+  refreshReaderNotesPanel();
+  if (openEditor) {
+    var el = root.querySelector('mark.reader-hl[data-note-id="' + ann.id + '"]');
+    openReaderNoteEditor(ann.id, el ? el.getBoundingClientRect() : draft.rect);
+  }
+}
+
+function saveOpenReaderNote() {
+  if (!readerNoteEditingId) {
+    return;
+  }
+  var text = $("#reader_note_pop textarea").val().replace(/^\s+|\s+$/g, "");
+  var id = readerNoteEditingId;
+  var all = loadReaderNotes();
+  for (var i = 0; i < all.length; i++) {
+    if (all[i] && all[i].id === id) {
+      all[i].note = text;
+      all[i].updated = Date.now();
+    }
+  }
+  saveReaderNotes(all);
+  syncMarkNoteState(id, text);
+  hideReaderNotePop();
+  refreshReaderNotesPanel();
+}
+
+function deleteOpenReaderNote() {
+  if (!readerNoteEditingId) {
+    return;
+  }
+  var id = readerNoteEditingId;
+  var all = loadReaderNotes().filter(function (item) {
+    return item && item.id !== id;
+  });
+  saveReaderNotes(all);
+  unwrapNoteMarks(id);
+  hideReaderNotePop();
+  refreshReaderNotesPanel();
+}
+
+function restoreReaderNotes() {
+  var root = document.querySelector(ditto.content_id);
+  if (!root) {
+    return;
+  }
+  var notes = notesForCurrentPage();
+  for (var i = 0; i < notes.length; i++) {
+    applyNoteMark(root, notes[i]);
+  }
+  refreshReaderNotesPanel();
+}
+
+function focusReaderMark(id) {
+  var el = document.querySelector(ditto.content_id + ' mark.reader-hl[data-note-id="' + id + '"]');
+  if (!el) {
+    openReaderNoteEditor(id, null);
+    return;
+  }
+  var done = false;
+  readerNoteIgnoreScroll = true;
+  $("html, body").stop().animate({ scrollTop: $(el).offset().top - 80 }, 200, function () {
+    if (done) {
+      return;
+    }
+    done = true;
+    el.classList.add("is-active");
+    window.setTimeout(function () {
+      el.classList.remove("is-active");
+    }, 1200);
+    openReaderNoteEditor(id, el.getBoundingClientRect());
+    window.setTimeout(function () {
+      readerNoteIgnoreScroll = false;
+    }, 80);
+  });
+}
+
+function init_reader_notes() {
+  if ($("#reader_note_bar").length) {
+    return;
+  }
+  var $bar = $(
+    '<div id="reader_note_bar" class="reader-note-ui">' +
+      '<button type="button" data-act="mark">划线</button>' +
+      '<button type="button" data-act="note">备注</button>' +
+    "</div>"
+  );
+  var $pop = $(
+    '<div id="reader_note_pop" class="reader-note-ui">' +
+      '<div class="reader-note-quote"></div>' +
+      '<textarea rows="4" placeholder="写下备注"></textarea>' +
+      '<div class="reader-note-actions">' +
+        '<button type="button" data-act="save">保存</button>' +
+        '<button type="button" data-act="delete">删除</button>' +
+        '<button type="button" data-act="close">关闭</button>' +
+      "</div>" +
+    "</div>"
+  );
+  var $btn = $('<button type="button" id="reader_notes_btn">备注</button>');
+  var $panel = $(
+    '<div id="reader_notes_panel" class="reader-note-ui">' +
+      '<div class="reader-notes-head">本页备注</div>' +
+      '<div id="reader_notes_list"></div>' +
+    "</div>"
+  );
+  $("body").append($bar, $pop, $btn, $panel);
+
+  $bar.on("mousedown", function (event) {
+    event.preventDefault();
+  });
+  $bar.on("click", "button", function () {
+    var act = $(this).attr("data-act");
+    var draft = readerNoteDraft;
+    if (!draft) {
+      return;
+    }
+    if (draft.overlapId) {
+      openReaderNoteEditor(draft.overlapId, draft.rect);
+      return;
+    }
+    addReaderNote(draft, act === "note");
+  });
+
+  $pop.on("click", "button", function () {
+    var act = $(this).attr("data-act");
+    if (act === "save") {
+      saveOpenReaderNote();
+    } else if (act === "delete") {
+      deleteOpenReaderNote();
+    } else {
+      hideReaderNotePop();
+    }
+  });
+  $pop.on("keydown", "textarea", function (event) {
+    if ((event.ctrlKey || event.metaKey) && (event.key === "Enter" || event.keyCode === 13)) {
+      event.preventDefault();
+      saveOpenReaderNote();
+    }
+  });
+
+  $btn.on("click", function () {
+    if ($("#reader_notes_panel").is(":visible")) {
+      hideReaderNotesPanel();
+    } else {
+      showReaderNotesPanel();
+    }
+  });
+  $("#reader_notes_list").on("click", ".reader-notes-item", function () {
+    focusReaderMark($(this).attr("data-note-id"));
+  });
+
+  $(ditto.content_id).on("click", "mark.reader-hl", function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    openReaderNoteEditor($(this).attr("data-note-id"), this.getBoundingClientRect());
+  });
+  $(ditto.content_id).on("keydown", "mark.reader-hl", function (event) {
+    if (event.key === "Enter" || event.keyCode === 13 || event.key === " " || event.keyCode === 32) {
+      event.preventDefault();
+      openReaderNoteEditor($(this).attr("data-note-id"), this.getBoundingClientRect());
+    }
+  });
+
+  $(document).on("mouseup.readerNotes", function (event) {
+    if ($(event.target).closest(".reader-note-ui, #reader_notes_btn").length) {
+      return;
+    }
+    window.setTimeout(function () {
+      if ($("#reader_note_pop").is(":visible")) {
+        return;
+      }
+      var draft = captureReaderSelection();
+      if (draft) {
+        showReaderNoteBar(draft);
+      } else {
+        hideReaderNoteBar();
+      }
+    }, 0);
+  });
+  $(document).on("touchend.readerNotes", function (event) {
+    if ($(event.target).closest(".reader-note-ui, #reader_notes_btn").length) {
+      return;
+    }
+    window.setTimeout(function () {
+      if ($("#reader_note_pop").is(":visible")) {
+        return;
+      }
+      var draft = captureReaderSelection();
+      if (draft) {
+        showReaderNoteBar(draft);
+      }
+    }, 280);
+  });
+  $(document).on("keyup.readerNotes", function (event) {
+    if ($(event.target).closest("textarea, input, .reader-note-ui").length) {
+      return;
+    }
+    if (!event.shiftKey && event.key !== "Shift" && event.keyCode !== 16) {
+      return;
+    }
+    window.setTimeout(function () {
+      var draft = captureReaderSelection();
+      if (draft) {
+        showReaderNoteBar(draft);
+      }
+    }, 0);
+  });
+  $(document).on("mousedown.readerNotes", function (event) {
+    var $target = $(event.target);
+    if ($target.closest("#reader_note_pop, #reader_note_bar, mark.reader-hl").length) {
+      return;
+    }
+    hideReaderNotePop();
+    if (!$target.closest("#reader_notes_panel, #reader_notes_btn").length) {
+      hideReaderNotesPanel();
+    }
+  });
+  $(document).on("keydown.readerNotes", function (event) {
+    if (event.key === "Escape" || event.keyCode === 27) {
+      hideReaderNoteBar();
+      hideReaderNotePop();
+      hideReaderNotesPanel();
+    }
+  });
+  $(window).on("scroll.readerNotes", function () {
+    hideReaderNoteBar();
+    if (!readerNoteIgnoreScroll) {
+      hideReaderNotePop();
+    }
+  });
+
+  updateReaderNotesButton();
+}
