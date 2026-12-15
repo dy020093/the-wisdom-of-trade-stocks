@@ -16,6 +16,7 @@
 - [专业投机原理](/books/trader-vic/)
 - [期货市场技术分析](/books/technical-analysis-futures-markets/)
 - [日本蜡烛图技术新解](/books/beyond-candlesticks/)
+- [日本蜡烛图技术（第2版）](/books/japanese-candlestick-techniques/)
 - [涛动周期论](/books/taodong-cycle-theory/)
 
 ## 其他
