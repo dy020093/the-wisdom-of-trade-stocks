@@ -18,5 +18,6 @@
 - [专业投机原理（维克多·斯波朗迪）](/books/trader-vic/)
 - [期货市场技术分析（约翰·墨菲）](/books/technical-analysis-futures-markets/)
 - [日本蜡烛图技术新解（史蒂夫·尼森）](/books/beyond-candlesticks/)
+- [日本蜡烛图技术（第2版）（史蒂夫·尼森 / 丁圣元 译）](/books/japanese-candlestick-techniques/)
 - [涛动周期论（周金涛）](/books/taodong-cycle-theory/)
 
