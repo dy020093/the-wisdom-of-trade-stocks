@@ -14,6 +14,7 @@ LIBRARY_ENTRIES = [
     ("日本蜡烛图技术新解", "/books/beyond-candlesticks/"),
     ("日本蜡烛图技术（第2版）", "/books/japanese-candlestick-techniques/"),
     ("涛动周期论", "/books/taodong-cycle-theory/"),
+    ("道氏理论", "/books/dow-theory/"),
 ]
 
 GITHUB_REPO = "https://github.com/dy020093/the-wisdom-of-trade-stocks"

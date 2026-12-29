@@ -20,4 +20,5 @@
 - [日本蜡烛图技术新解（史蒂夫·尼森）](/books/beyond-candlesticks/)
 - [日本蜡烛图技术（第2版）（史蒂夫·尼森 / 丁圣元 译）](/books/japanese-candlestick-techniques/)
 - [涛动周期论（周金涛）](/books/taodong-cycle-theory/)
+- [道氏理论（罗伯特·雷亚）](/books/dow-theory/)
 
