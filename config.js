@@ -20,7 +20,7 @@ var CONFIG = {
   content_revision: "20251019-epub",
 
   // where the docs are actually stored on github - so you can edit
-  base_url: "https://github.com/codeyu/the-wisdom-of-trade-stocks/edit/master",
+  base_url: "https://github.com/dy020093/the-wisdom-of-trade-stocks/edit/master",
 };
 
 // **************************

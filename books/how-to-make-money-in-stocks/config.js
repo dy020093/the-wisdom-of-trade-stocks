@@ -19,7 +19,7 @@ var CONFIG = {
   content_revision: "20251019-images",
 
   base_url:
-    "https://github.com/codeyu/the-wisdom-of-trade-stocks/edit/master/books/how-to-make-money-in-stocks",
+    "https://github.com/dy020093/the-wisdom-of-trade-stocks/edit/master/books/how-to-make-money-in-stocks",
 };
 
 addConfig(ditto, CONFIG);

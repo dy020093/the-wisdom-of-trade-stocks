@@ -214,9 +214,10 @@ function init_sidebar_section() {
 }
 
 function init_searchbar() {
+  var searchIcon = (window.PAGES_SITE_BASE || "./") + "images/magnifier.jpg";
   var search = '<form class="searchBox" onSubmit="return searchbar_listener()">' +
     '<input name="search" type="search">' +
-    '<input type="image" class="searchButton" src="images/magnifier.jpg" alt="Search" />' +
+    '<input type="image" class="searchButton" src="' + searchIcon + '" alt="Search" />' +
 //    '<a class="searchLink" href="#" target="_blank"><img src="images/magnifier.jpg"></a>' +
     '</form>';
   $(ditto.sidebar_id).find('h2').first().before($(search));
@@ -228,7 +229,7 @@ function searchbar_listener(event) {
     // event.preventDefault();
     var q = $('input[name=search]').val();
     if (q !== '') {
-      var url = 'https://github.com/codeyu/the-wisdom-of-trade-stocks/search?utf8=✓&q=' + encodeURIComponent(q);
+      var url = 'https://github.com/dy020093/the-wisdom-of-trade-stocks/search?utf8=✓&q=' + encodeURIComponent(q);
       window.open(url, '_blank');
       win.focus();
     }

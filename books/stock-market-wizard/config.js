@@ -19,7 +19,7 @@ var CONFIG = {
   content_revision: "20251019-images",
 
   base_url:
-    "https://github.com/codeyu/the-wisdom-of-trade-stocks/edit/master/books/stock-market-wizard",
+    "https://github.com/dy020093/the-wisdom-of-trade-stocks/edit/master/books/stock-market-wizard",
 };
 
 addConfig(ditto, CONFIG);
